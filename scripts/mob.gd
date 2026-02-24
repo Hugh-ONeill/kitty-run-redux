@@ -208,6 +208,7 @@ func _try_spawn_pickup() -> void:
 	if level:
 		level.add_child(pickup)
 	else:
+		push_warning("Mob: pickup spawn failed -- World/Level node not found")
 		pickup.queue_free()
 
 
@@ -222,8 +223,8 @@ func _try_spawn_pickup() -> void:
 # we are, which states use to detect "path complete" and transition.
 
 func follow_path(delta: float, path: PathFollow2D, speed: int = 50) -> float:
-	var previous_position = path.position
+	var previous_position := path.position
 	path.progress += speed * delta
-	var current_position = path.position
+	var current_position := path.position
 	self.position += current_position - previous_position
 	return path.progress_ratio

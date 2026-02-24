@@ -19,6 +19,11 @@
 class_name Grounds
 extends StaticBody2D
 
+const SCROLL_MULTIPLIER := 2
+const GRASS_Y_THRESHOLD := 100.0
+const GRASS_LINE_WIDTH := 3.0
+const TERRAIN_Y_RANGE := 25
+
 @export var collision: CollisionPolygon2D
 @export var speed: float = 25
 @export var speed_multiplier: float = 1
@@ -26,7 +31,7 @@ extends StaticBody2D
 # children of the collision polygon (different ground shapes)
 var ground_shapes: Array[Node]
 # currently active polygon shape
-var ground: Polygon2D
+var active_shape: Polygon2D
 var vp_height: int
 var vp_width: int
 
@@ -41,24 +46,24 @@ func _ready() -> void:
 	vp_height = get_viewport_rect().size.y
 	vp_width = get_viewport_rect().size.x
 	ground_shapes = collision.get_children()
-	# pick a random starting shape
+	# first two shapes are flat with no side gaps -- safe to spawn on
 	switch_ground(randi_range(0, 2))
 
 
 func _process(delta: float) -> void:
 	# scroll leftward at 2x the speed (ground moves faster than background)
-	position.x -= 2 * speed * delta
+	position.x -= SCROLL_MULTIPLIER * speed * delta
 
 
 # swap to a new ground polygon shape and rebuild the grass overlay
 func switch_ground(ground_index: int) -> void:
-	if ground:
-		ground.visible = false
-	ground = ground_shapes.get(ground_index)
-	ground.color = ground_color
-	ground.visible = true
+	if active_shape:
+		active_shape.visible = false
+	active_shape = ground_shapes.get(ground_index)
+	active_shape.color = ground_color
+	active_shape.visible = true
 	# sync the collision polygon to match the visual shape
-	collision.polygon = ground.polygon
+	collision.polygon = active_shape.polygon
 
 	# -------------------- Grass Lines --------------------
 	# clear old grass lines
@@ -70,13 +75,13 @@ func switch_ground(ground_index: int) -> void:
 	# points with y < 100 are "top" points (walkable surface).
 	# when we hit a point below that threshold, we end the current segment.
 	var segment: PackedVector2Array = []
-	for point in ground.polygon:
-		if point.y < 100:
+	for point in active_shape.polygon:
+		if point.y < GRASS_Y_THRESHOLD:
 			segment.append(point)
 		else:
 			if segment.size() >= 2:
 				var line := Line2D.new()
-				line.width = 3.0
+				line.width = GRASS_LINE_WIDTH
 				line.default_color = grass_color
 				add_child(line)
 				line.points = segment
@@ -85,18 +90,18 @@ func switch_ground(ground_index: int) -> void:
 	# don't forget the last segment if the polygon ends with top points
 	if segment.size() >= 2:
 		var line := Line2D.new()
-		line.width = 3.0
+		line.width = GRASS_LINE_WIDTH
 		line.default_color = grass_color
 		add_child(line)
 		line.points = segment
 		grass_lines.append(line)
 
 	# randomize vertical position slightly for terrain variety
-	position.y = randi_range(vp_height / 2, vp_height / 2 + 25)
+	position.y = randi_range(vp_height / 2, vp_height / 2 + TERRAIN_Y_RANGE)
 
 
 # when this ground segment scrolls fully off the left edge, teleport it
 # to the right edge and give it a new random shape
 func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 	position.x = vp_width
-	switch_ground(randi_range(0, 9))
+	switch_ground(randi_range(0, ground_shapes.size() - 1))
