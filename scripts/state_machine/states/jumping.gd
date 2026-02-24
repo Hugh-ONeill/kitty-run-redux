@@ -16,12 +16,18 @@
 class_name JumpingState
 extends State
 
+var falling_state: State
+
 @export var jump_velocity: float = 350
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var base_move_speed: float = 100
 @export var acceleration: float = 8
 
 # locked at enter() to preserve momentum through the jump
 var move_speed: float = 0
+
+
+func init() -> void:
+	falling_state = state_machine.get_state(&"Falling")
 
 
 func enter() -> void:

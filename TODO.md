@@ -193,7 +193,7 @@ CODE QUALITY
       current_scene.add_child(), no way to bulk-manage them (A)
 
 ---- State Machine ----
-  [ ] Decouple state references from base class -- base State hardcodes
+  [x] Decouple state references from base class -- base State hardcodes
       all 6 sibling states. Adding a state means editing the base. States
       should look up siblings via state_machine (A)
   [ ] Add transition validation -- nothing prevents dead -> jumping (A)

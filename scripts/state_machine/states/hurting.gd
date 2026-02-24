@@ -17,6 +17,8 @@
 class_name HurtingState
 extends State
 
+var standing_state: State
+var falling_state: State
 
 const KNOCKBACK_X: float = 80.0
 # negative = upward in Godot's coordinate system
@@ -25,6 +27,11 @@ const KNOCKBACK_Y: float = -150.0
 const DURATION: float = 0.4
 
 var timer: float = 0.0
+
+
+func init() -> void:
+	standing_state = state_machine.get_state(&"Standing")
+	falling_state = state_machine.get_state(&"Falling")
 
 
 func enter() -> void:

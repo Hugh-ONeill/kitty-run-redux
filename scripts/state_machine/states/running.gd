@@ -10,6 +10,10 @@
 class_name RunningState
 extends State
 
+var jumping_state: State
+var falling_state: State
+var standing_state: State
+
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var speed: float = 100
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var sprint_speed: float = 150
 # normal acceleration when moving in the current direction
@@ -19,6 +23,12 @@ extends State
 
 var current_acceleration: float = 0
 var target_speed: float = 0
+
+
+func init() -> void:
+	jumping_state = state_machine.get_state(&"Jumping")
+	falling_state = state_machine.get_state(&"Falling")
+	standing_state = state_machine.get_state(&"Standing")
 
 
 func enter() -> void:

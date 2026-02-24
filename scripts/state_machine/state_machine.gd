@@ -23,6 +23,8 @@ const JUMP_BUFFER_WINDOW := 0.15
 
 var current_state: State
 var previous_state: State
+# maps node name -> State instance (populated during init)
+var states: Dictionary = {}
 # combined input direction: x for left/right, y for up/down
 var direction: Vector2
 # counts down from JUMP_BUFFER_WINDOW; positive = jump press is buffered
@@ -83,13 +85,18 @@ func change_state(new_state: State) -> void:
 # -------------------- Initialization --------------------
 
 # called by Kitty._ready() to wire up all child states.
-# iterates children, gives each one a reference to kitty and this machine,
-# calls init() for one-time setup, then enters the first state found.
+# two passes: first register all states so get_state() works,
+# then call init() so states can look up siblings.
 func init(kitty: Kitty) -> void:
+	# first pass: register all states and wire references
 	for c in get_children():
 		if c is State:
+			states[c.name] = c
 			c.kitty = kitty
 			c.state_machine = self
+	# second pass: init after all states are registered
+	for c in get_children():
+		if c is State:
 			c.init()
 			if current_state == null:
 				current_state = c
@@ -98,3 +105,7 @@ func init(kitty: Kitty) -> void:
 	current_state.enter()
 	# enable processing now that everything is wired up
 	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func get_state(state_name: StringName) -> State:
+	return states.get(state_name)

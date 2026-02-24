@@ -15,6 +15,16 @@ extends State
 # how fast horizontal velocity decays toward zero (pixels/frame via lerp weight)
 @export var deceleration: float = 8
 
+var jumping_state: State
+var running_state: State
+var falling_state: State
+
+
+func init() -> void:
+	jumping_state = state_machine.get_state(&"Jumping")
+	running_state = state_machine.get_state(&"Running")
+	falling_state = state_machine.get_state(&"Falling")
+
 
 func enter() -> void:
 	# keep the running animation since the world is always scrolling

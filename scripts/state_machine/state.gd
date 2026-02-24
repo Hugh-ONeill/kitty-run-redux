@@ -10,9 +10,9 @@
 # Returning a different State from any handler triggers a transition.
 # Returning null means "stay in this state."
 #
-# Every state has direct references to all sibling states via Godot's unique
-# name system (the % prefix). This avoids string lookups and gives type safety
-# -- the editor will warn you if a node is missing.
+# Each concrete state looks up only the siblings it needs via
+# state_machine.get_state() during init(). This means adding a new state
+# doesn't require editing the base class.
 class_name State
 extends Node
 
@@ -21,24 +21,10 @@ var kitty: Kitty
 # set by StateMachine.init() so states can read shared data (direction, jump buffer)
 var state_machine: StateMachine
 
-# -------------------- Sibling State References --------------------
-# these resolve at runtime via unique names (%Name) in the scene tree.
-# every state can return any of these from its handler methods to trigger
-# a transition, e.g. `return jumping_state`
-@onready var standing_state: StandingState = %Standing
-@onready var running_state: RunningState = %Running
-@onready var jumping_state: JumpingState = %Jumping
-@onready var falling_state: FallingState = %Falling
-@onready var hurting_state: HurtingState = %Hurting
-@onready var dead_state: DeadState = %Dead
 
-
-func _ready() -> void:
-	pass
-
-
-# called once after the state machine wires up all references.
-# use this for one-time setup that needs kitty or state_machine to exist.
+# called once after the state machine registers all states.
+# use this to cache sibling references via state_machine.get_state()
+# and for any one-time setup that needs kitty or state_machine to exist.
 func init() -> void:
 	pass
 

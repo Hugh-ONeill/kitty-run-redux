@@ -21,6 +21,9 @@
 class_name FallingState
 extends State
 
+var jumping_state: State
+var standing_state: State
+
 # multiplier applied to gravity while falling (>1.0 = faster descent)
 @export var fall_gravity_multiplier: float = 1.165
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var base_move_speed: float = 100
@@ -35,6 +38,8 @@ var move_speed: float
 
 
 func init() -> void:
+	jumping_state = state_machine.get_state(&"Jumping")
+	standing_state = state_machine.get_state(&"Standing")
 	# configure the timer once at startup
 	coyote_timer.wait_time = coyote_time
 	coyote_timer.one_shot = true
