@@ -179,25 +179,7 @@ AUDIO
 CODE QUALITY
 ============================================================
 
----- Architecture ----
-  [ ] Split kitty.gd god object -- 226 lines, 7+ responsibilities.
-      Extract PowerupManager, DamageHandler, InputHandler (A)
-  [ ] Centralized spawn helper -- duplicated particle spawn pattern in
-      mob.gd, bullet.gd, kitty.gd (instantiate/position/add/timer/free) (A)
-  [x] Remove hardcoded "World/Level" paths -- mob.gd, bullet.gd use
-      get_node_or_null("World/Level") which breaks silently if hierarchy
-      changes. Use signals or injected references (A)
-  [x] Break circular coupling -- game.gd <-> mob_spawner.gd reference each
-      other via has_method() duck-typing (A)
-  [x] Bullet container node -- bullets added to scene root via
-      current_scene.add_child(), no way to bulk-manage them (A)
-
----- State Machine ----
-  [x] Decouple state references from base class -- base State hardcodes
-      all 6 sibling states. Adding a state means editing the base. States
-      should look up siblings via state_machine (A)
-  [ ] Add transition validation -- nothing prevents dead -> jumping (A)
-
+  (all items completed or not needed)
 
 
 
@@ -249,3 +231,7 @@ DONE
   [x] Check target validity before shoot_component.handle_shoot() (early return)
   [x] Add re-entry guard to change_state() (already has same-state check)
   [x] Remove unused init() stubs (virtual interface contract, not dead code)
+  [x] Remove hardcoded "World/Level" paths (injected level references)
+  [x] Break circular coupling (mob_spawner signals instead of has_method)
+  [x] Bullet container node (bulk cleanup on game over)
+  [x] Decouple state references from base State class (per-state init lookup)
