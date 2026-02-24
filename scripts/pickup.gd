@@ -53,6 +53,8 @@ var type: Type = Type.HEALTH
 # initial upward velocity so pickups "pop" out of the enemy
 var velocity_y: float = -60.0
 var on_ground: bool = false
+# set when kitty overlaps -- triggers attract phase instead of instant collection
+var _attract_target: Kitty = null
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -75,6 +77,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# -------------------- Magnet Pull-in --------------------
+	# once kitty overlaps, fly toward her then collect on arrival
+	if _attract_target:
+		global_position = global_position.lerp(_attract_target.global_position, 0.3)
+		if global_position.distance_to(_attract_target.global_position) < 4.0:
+			_attract_target.collect_powerup(type)
+			queue_free()
+		return
 	# -------------------- Ground Scrolling --------------------
 	# pickups scroll with the ground so they don't float in place
 	# while the world moves underneath them
@@ -121,5 +131,6 @@ func _start_blink() -> void:
 # connected to the Area2D's body_entered signal in the editor
 func _on_body_entered(body: Node2D) -> void:
 	if body is Kitty:
-		body.collect_powerup(type)
-		queue_free()
+		_attract_target = body
+		# stop interacting with anything else during pull-in
+		set_deferred("monitoring", false)

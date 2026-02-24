@@ -105,14 +105,12 @@ POLISH
   [ ] Death animation -- slow-mo, zoom, sound (T)
 
 ---- Visual Feedback ----
-  [ ] Muzzle flash when shooting -- biggest missing juice element (A)
-  [ ] Camera punch on shoot -- kick opposite to aim direction (A)
-  [ ] Enemy spawn announcement -- brief flash or portal effect as
-      warning (A)
-  [ ] Pickup collection animation -- magnet pull-in instead of instant
+  [x] Muzzle flash when shooting -- biggest missing juice element (A)
+  [x] Camera punch on shoot -- kick opposite to aim direction (A)
+  [x] Pickup collection animation -- magnet pull-in instead of instant
       collection (A)
-  [ ] Pickup hover -- float just above ground surface, gentle bob (T)
-  [ ] High-combo screen intensity -- vignette, color shift, particle
+  [x] Pickup hover -- float just above ground surface, gentle bob (T)
+  [x] High-combo screen intensity -- vignette, color shift, particle
       density as combo climbs (A)
 
 ---- Particles ----

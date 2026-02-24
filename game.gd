@@ -49,6 +49,7 @@ const DIFFICULTY_SCORE_CAP := 500.0
 # ============================================================
 # STATE
 # ============================================================
+var combo_mat: ShaderMaterial
 var score: int = 0
 # accumulator for score-over-time (ticks up by delta, awards 1 point per second)
 var score_tick: float = 0.0
@@ -93,6 +94,7 @@ func _ready() -> void:
 	Settings.crt_changed.connect(_on_crt_changed)
 	hud.update_score(score)
 	hud.update_health(kitty.health)
+	_setup_combo_layer()
 	# connect player signals for game-feel responses.
 	# signals let the player remain unaware of the score/HUD/camera systems.
 	kitty.health_changed.connect(_on_kitty_health_changed)
@@ -189,6 +191,7 @@ func add_kill_score(pos: Vector2) -> void:
 	popup.position = pos
 	popup.set_value(combo_count)
 	level.add_child(popup)
+	_update_combo_intensity()
 	# subtle feedback on bullet kills (less intense than stomp)
 	_screen_shake(3.0, 0.08)
 	_hitstop(0.3, 0.03)
@@ -208,6 +211,7 @@ func _reset_combo() -> void:
 	combo_count = 0
 	combo_timer = 0.0
 	hud.update_combo(0)
+	_update_combo_intensity()
 
 
 # ============================================================
@@ -363,3 +367,27 @@ func _screen_shake(intensity: float, duration: float) -> void:
 		_shake_tween.tween_property(self, "_shake_offset", offset, 0.05)
 	# always return to center after the last shake step
 	_shake_tween.tween_property(self, "_shake_offset", Vector2.ZERO, 0.05)
+
+
+# combo intensity post-processing: vignette + chromatic aberration that
+# scales with combo_count. rendered BEFORE CRT so the CRT shader captures it.
+func _setup_combo_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "ComboIntensity"
+	layer.follow_viewport_enabled = true
+	$World.add_child(layer)
+	# insert before CRT so combo effects get the CRT treatment
+	$World.move_child(layer, crt_layer.get_index())
+	var rect := ColorRect.new()
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	combo_mat = ShaderMaterial.new()
+	combo_mat.shader = preload("res://scripts/shaders/combo_intensity.gdshader")
+	rect.material = combo_mat
+	layer.add_child(rect)
+
+
+func _update_combo_intensity() -> void:
+	var t := clampf(float(combo_count) / float(MAX_COMBO), 0.0, 1.0)
+	# ease-in: low combos barely visible, high combos dramatic
+	combo_mat.set_shader_parameter("intensity", t * t)

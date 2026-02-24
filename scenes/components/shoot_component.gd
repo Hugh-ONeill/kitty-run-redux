@@ -26,6 +26,7 @@ extends Node
 @export var is_friendly: bool = false
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/bullet.tscn")
+const MUZZLE_FLASH: PackedScene = preload("res://scenes/muzzle_flash.tscn")
 # when > 0, overrides bullet_time (used by rapid fire powerup)
 var fire_rate_override: float = 0.0
 # when true, spawned bullets are giant (used by giant bullet powerup)
@@ -61,6 +62,8 @@ func shoot(initial: Vector2, target: Vector2) -> void:
 	# set the timer for the next shot's cooldown
 	bullet_timer.wait_time = fire_rate_override if fire_rate_override > 0.0 else bullet_time
 	bullet_timer.start()
+	# muzzle flash at bullet origin (both player and enemy)
+	FX.spawn_particles(MUZZLE_FLASH, initial, level)
 	# instantiate and configure the bullet
 	var instance: Bullet = BULLET_SCENE.instantiate()
 	instance.position = initial
