@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://bamdlbn0v5fxh"]
+[gd_scene load_steps=4 format=3 uid="uid://bamdlbn0v5fxh"]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 
@@ -8,15 +8,6 @@ outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_combo"]
 font_color = Color(0.537, 0.863, 0.922, 1)
-outline_size = 2
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_health"]
-font_color = Color(0.953, 0.545, 0.659, 1)
-outline_size = 2
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_powerup"]
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
@@ -39,22 +30,34 @@ offset_bottom = 43.0
 visible = false
 label_settings = SubResource("LabelSettings_combo")
 
-[node name="PowerupLabel" type="Label" parent="."]
+[node name="PowerupList" type="VBoxContainer" parent="."]
 offset_left = 4.0
 offset_top = 42.0
-offset_right = 80.0
-offset_bottom = 63.0
-visible = false
-label_settings = SubResource("LabelSettings_powerup")
+offset_right = 60.0
+offset_bottom = 100.0
+theme_override_constants/separation = 2
 
-[node name="HealthLabel" type="Label" parent="."]
+[node name="HealthContainer" type="HBoxContainer" parent="."]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -80.0
-offset_top = 2.0
-offset_bottom = 23.0
+offset_left = -50.0
+offset_top = 4.0
+offset_bottom = 16.0
 grow_horizontal = 0
-text = "\u2764\u2764\u2764"
-label_settings = SubResource("LabelSettings_health")
-horizontal_alignment = 2
+theme_override_constants/separation = 2
+
+[node name="Heart0" type="TextureRect" parent="HealthContainer"]
+custom_minimum_size = Vector2(12, 12)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart1" type="TextureRect" parent="HealthContainer"]
+custom_minimum_size = Vector2(12, 12)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart2" type="TextureRect" parent="HealthContainer"]
+custom_minimum_size = Vector2(12, 12)
+expand_mode = 1
+stretch_mode = 5

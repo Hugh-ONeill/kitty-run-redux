@@ -28,6 +28,18 @@ const COLORS := {
 	Type.EXTRA_JUMP: Color("#a6e3a1"),
 }
 
+const TEX_HEALTH := preload("res://assets/general/health_pack.png")
+const TEX_SHIELD := preload("res://assets/general/shield.png")
+const TEX_POWERUP := preload("res://assets/general/powerup_blank.png")
+
+const TEXTURES := {
+	Type.HEALTH: TEX_HEALTH,
+	Type.SHIELD: TEX_SHIELD,
+	Type.GIANT_BULLET: TEX_POWERUP,
+	Type.RAPID_FIRE: TEX_POWERUP,
+	Type.EXTRA_JUMP: TEX_POWERUP,
+}
+
 const GRAVITY := 400.0
 # total time before the pickup disappears
 const DESPAWN_TIME := 6.0
@@ -42,16 +54,20 @@ var type: Type = Type.HEALTH
 var velocity_y: float = -60.0
 var on_ground: bool = false
 
-@onready var color_rect: ColorRect = $ColorRect
+@onready var sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
-	# color the visual to match the pickup type
-	color_rect.color = COLORS[type]
+	# assign the correct sprite for this pickup type
+	sprite.texture = TEXTURES[type]
+	sprite.scale = Vector2(0.375, 0.375)
+	# powerup_blank types get tinted to their pickup color
+	if type in [Type.GIANT_BULLET, Type.RAPID_FIRE, Type.EXTRA_JUMP]:
+		sprite.modulate = COLORS[type]
 	# looping bob animation: gentle up-and-down float using sine easing
 	var bob := create_tween().set_loops()
-	bob.tween_property(color_rect, "position:y", -2.0, 0.4).set_trans(Tween.TRANS_SINE)
-	bob.tween_property(color_rect, "position:y", 2.0, 0.4).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(sprite, "position:y", -2.0, 0.4).set_trans(Tween.TRANS_SINE)
+	bob.tween_property(sprite, "position:y", 2.0, 0.4).set_trans(Tween.TRANS_SINE)
 	# start blinking before despawn so the player knows it's about to vanish
 	get_tree().create_timer(BLINK_START).timeout.connect(_start_blink)
 	# hard despawn after full duration
@@ -98,8 +114,8 @@ func _physics_process(delta: float) -> void:
 func _start_blink() -> void:
 	# rapid alpha flicker warns the player the pickup is about to vanish
 	var blink := create_tween().set_loops()
-	blink.tween_property(color_rect, "modulate:a", 0.2, 0.1)
-	blink.tween_property(color_rect, "modulate:a", 1.0, 0.1)
+	blink.tween_property(sprite, "modulate:a", 0.2, 0.1)
+	blink.tween_property(sprite, "modulate:a", 1.0, 0.1)
 
 
 # connected to the Area2D's body_entered signal in the editor

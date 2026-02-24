@@ -1,4 +1,4 @@
-# In-game HUD -- displays score, health, combo, and active powerup
+# In-game HUD -- displays score, health, combo, and active powerups
 #
 # This is a CanvasLayer so it renders on top of the game world and doesn't
 # move with the camera. The game controller (game.gd) calls these update
@@ -9,10 +9,24 @@
 # not where to get it. The game controller decides when to update.
 extends CanvasLayer
 
+const HEART_FULL := preload("res://assets/general/heart_full.png")
+const HEART_EMPTY := preload("res://assets/general/heart_empty.png")
+const TEX_SHIELD := preload("res://assets/general/shield.png")
+const TEX_POWERUP := preload("res://assets/general/powerup_blank.png")
+
+const BAR_MAX_WIDTH := 30.0
+const BAR_HEIGHT := 4.0
+const ICON_SIZE := 10.0
+
 @onready var score_label: Label = $ScoreLabel
-@onready var health_label: Label = $HealthLabel
 @onready var combo_label: Label = $ComboLabel
-@onready var powerup_label: Label = $PowerupLabel
+@onready var powerup_list: VBoxContainer = $PowerupList
+@onready var health_container: HBoxContainer = $HealthContainer
+@onready var hearts: Array[TextureRect] = [
+	$HealthContainer/Heart0,
+	$HealthContainer/Heart1,
+	$HealthContainer/Heart2,
+]
 
 # tween references for effects that might need to be interrupted.
 # if a new tween starts while the old one is running, we kill() the old
@@ -20,14 +34,76 @@ extends CanvasLayer
 var _health_flash_tween: Tween
 var _combo_tween: Tween
 
+# pre-built powerup row nodes -- created in _ready, shown/hidden per frame
+var _shield_row: HBoxContainer
+var _giant_row: HBoxContainer
+var _giant_bar: ColorRect
+var _rapid_row: HBoxContainer
+var _rapid_bar: ColorRect
+var _jump_row: HBoxContainer
+var _jump_bar: ColorRect
+
+
+func _ready() -> void:
+	_shield_row = _make_icon_row(TEX_SHIELD)
+	_giant_row = _make_bar_row(TEX_POWERUP, Pickup.COLORS[Pickup.Type.GIANT_BULLET])
+	_giant_bar = _giant_row.get_child(1).get_child(0)
+	_rapid_row = _make_bar_row(TEX_POWERUP, Pickup.COLORS[Pickup.Type.RAPID_FIRE])
+	_rapid_bar = _rapid_row.get_child(1).get_child(0)
+	_jump_row = _make_bar_row(TEX_POWERUP, Pickup.COLORS[Pickup.Type.EXTRA_JUMP])
+	_jump_bar = _jump_row.get_child(1).get_child(0)
+
+
+# icon-only row (for shield -- boolean, no bar needed)
+func _make_icon_row(tex: Texture2D) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	icon.expand_mode = 1
+	icon.stretch_mode = 5
+	icon.texture = tex
+	row.add_child(icon)
+	row.visible = false
+	powerup_list.add_child(row)
+	return row
+
+
+# icon + colored bar row (for consumable powerups)
+func _make_bar_row(tex: Texture2D, color: Color) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+	icon.expand_mode = 1
+	icon.stretch_mode = 5
+	icon.texture = tex
+	icon.modulate = color
+	row.add_child(icon)
+	# bar background -- dark rect with colored fill overlay
+	var bar_bg := ColorRect.new()
+	bar_bg.custom_minimum_size = Vector2(BAR_MAX_WIDTH, BAR_HEIGHT)
+	bar_bg.color = Color(0.12, 0.12, 0.12, 0.8)
+	bar_bg.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bar_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bar_fill := ColorRect.new()
+	bar_fill.color = color
+	bar_fill.position = Vector2.ZERO
+	bar_fill.size = Vector2(BAR_MAX_WIDTH, BAR_HEIGHT)
+	bar_bg.add_child(bar_fill)
+	row.add_child(bar_bg)
+	row.visible = false
+	powerup_list.add_child(row)
+	return row
+
 
 func update_score(value: int) -> void:
 	score_label.text = "score: %d" % value
 
 
-# health display uses Unicode hearts: filled for current HP, hollow for lost
+# health display uses heart sprites: full for current HP, empty for lost
 func update_health(health: int) -> void:
-	health_label.text = "\u2661 ".repeat(maxi(0, 3 - health)) + "\u2764".repeat(health)
+	for i in hearts.size():
+		hearts[i].texture = HEART_FULL if i < health else HEART_EMPTY
 
 
 # ============================================================
@@ -70,42 +146,30 @@ func update_combo(count: int) -> void:
 # ============================================================
 # POWERUP DISPLAY
 # ============================================================
-# shows the most urgent active powerup. "most urgent" = lowest remaining
-# count or time, so the player sees what's about to run out first.
-# uses Unicode symbols for a compact display:
-#   shield: diamond, giant: sparkle, rapid fire: chevrons, jump: arrow
+# shows all active powerups in a vertical list.
+# each powerup gets an icon row; consumables also show a colored bar
+# whose width is proportional to the remaining value.
 
 func update_powerup(kitty: Kitty) -> void:
-	var best_text := ""
-	var best_color := Color.WHITE
-	var best_priority := INF
+	_shield_row.visible = kitty.has_shield
 
-	if kitty.has_shield:
-		best_text = "\u25C6"
-		best_color = Pickup.COLORS[Pickup.Type.SHIELD]
-		best_priority = 1.0
-
-	if kitty.giant_bullets > 0 and kitty.giant_bullets < best_priority:
-		best_text = "\u2726 x%d" % kitty.giant_bullets
-		best_color = Pickup.COLORS[Pickup.Type.GIANT_BULLET]
-		best_priority = kitty.giant_bullets
-
-	if kitty.rapid_fire_time > 0.0 and kitty.rapid_fire_time < best_priority:
-		best_text = "\u00BB %.1fs" % kitty.rapid_fire_time
-		best_color = Pickup.COLORS[Pickup.Type.RAPID_FIRE]
-		best_priority = kitty.rapid_fire_time
-
-	if kitty.extra_jumps > 0 and kitty.extra_jumps < best_priority:
-		best_text = "\u2191 x%d" % kitty.extra_jumps
-		best_color = Pickup.COLORS[Pickup.Type.EXTRA_JUMP]
-		best_priority = kitty.extra_jumps
-
-	if best_text != "":
-		powerup_label.text = best_text
-		powerup_label.label_settings.font_color = best_color
-		powerup_label.visible = true
+	if kitty.giant_bullets > 0:
+		_giant_row.visible = true
+		_giant_bar.size.x = BAR_MAX_WIDTH * kitty.giant_bullets / Kitty.GIANT_BULLET_COUNT
 	else:
-		powerup_label.visible = false
+		_giant_row.visible = false
+
+	if kitty.rapid_fire_time > 0.0:
+		_rapid_row.visible = true
+		_rapid_bar.size.x = BAR_MAX_WIDTH * kitty.rapid_fire_time / Kitty.RAPID_FIRE_DURATION
+	else:
+		_rapid_row.visible = false
+
+	if kitty.extra_jumps > 0:
+		_jump_row.visible = true
+		_jump_bar.size.x = BAR_MAX_WIDTH * kitty.extra_jumps / Kitty.EXTRA_JUMP_COUNT
+	else:
+		_jump_row.visible = false
 
 
 # ============================================================
@@ -125,20 +189,10 @@ func flash_combo_break() -> void:
 	)
 
 
-# health pickup flash: briefly shows "+HP" in the powerup slot.
-# the tween chain: hold for 0.5s -> fade out -> hide and restore alpha.
+# health pickup flash: briefly brightens the heart sprites
 func flash_health_pickup() -> void:
-	# kill any running flash to prevent overlap
 	if _health_flash_tween and _health_flash_tween.is_running():
 		_health_flash_tween.kill()
-	powerup_label.text = "+HP"
-	powerup_label.label_settings.font_color = Pickup.COLORS[Pickup.Type.HEALTH]
-	powerup_label.visible = true
-	powerup_label.modulate.a = 1.0
+	health_container.modulate = Color(2.0, 2.0, 2.0)
 	_health_flash_tween = create_tween()
-	_health_flash_tween.tween_interval(0.5)
-	_health_flash_tween.tween_property(powerup_label, "modulate:a", 0.0, 0.3)
-	_health_flash_tween.tween_callback(func():
-		powerup_label.visible = false
-		powerup_label.modulate.a = 1.0
-	)
+	_health_flash_tween.tween_property(health_container, "modulate", Color.WHITE, 0.4)
