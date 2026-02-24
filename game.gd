@@ -24,6 +24,7 @@ const SCORE_POPUP := preload("res://scenes/score_popup.tscn")
 @onready var kitty: Kitty = $World/Level/Kitty
 @onready var hud: CanvasLayer = $World/HUD
 @onready var mob_spawner: Node2D = $World/Level/MobSpawner
+var bullet_container: Node2D
 @onready var game_over_layer: CanvasLayer = $GameOverLayer
 @onready var game_over_score_label: Label = $GameOverLayer/CenterContainer/VBoxContainer/ScoreLabel
 @onready var high_score_label: Label = $GameOverLayer/CenterContainer/VBoxContainer/HighScoreLabel
@@ -82,6 +83,12 @@ func _ready() -> void:
 	game_over_layer.visible = false
 	transition_layer.visible = false
 	crt_layer.visible = Settings.crt_enabled
+	# create a container for all bullets (enables bulk cleanup on game over)
+	bullet_container = Node2D.new()
+	bullet_container.name = "Bullets"
+	add_child(bullet_container)
+	kitty.shoot_component.bullet_container = bullet_container
+	mob_spawner.bullet_container = bullet_container
 	# connect to the Settings autoload signal for CRT toggle
 	Settings.crt_changed.connect(_on_crt_changed)
 	hud.update_score(score)
@@ -92,6 +99,9 @@ func _ready() -> void:
 	kitty.stomped.connect(_on_kitty_stomped)
 	kitty.powerup_changed.connect(_on_kitty_powerup_changed)
 	kitty.shot_fired.connect(_on_kitty_shot_fired)
+	# connect mob spawner signals for scoring
+	mob_spawner.mob_killed.connect(add_kill_score)
+	mob_spawner.mob_hit.connect(extend_combo)
 
 
 func _exit_tree() -> void:
@@ -255,6 +265,9 @@ func _on_kitty_game_over() -> void:
 	if is_game_over:
 		return
 	is_game_over = true
+	# clear all active bullets so they don't linger during the death sequence
+	for b in bullet_container.get_children():
+		b.queue_free()
 
 	# capture the current gameplay frame BEFORE showing UI.
 	# await frame_post_draw ensures the frame is fully rendered.

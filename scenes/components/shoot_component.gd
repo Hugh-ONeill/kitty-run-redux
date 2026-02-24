@@ -32,6 +32,8 @@ var fire_rate_override: float = 0.0
 var giant_mode: bool = false
 # level node for parenting particle effects (set by kitty.gd or mob.gd)
 var level: Node
+# container node for bullets (set by game.gd or mob.gd, enables bulk cleanup)
+var bullet_container: Node
 
 
 func _ready() -> void:
@@ -67,5 +69,8 @@ func shoot(initial: Vector2, target: Vector2) -> void:
 		instance.is_giant = true
 	instance.level = level
 	instance.aim(initial, target)
-	# add to the scene root so bullets persist even if the shooter is freed
-	get_tree().current_scene.add_child(instance)
+	# add to the bullet container so bullets can be bulk-managed
+	if bullet_container:
+		bullet_container.add_child(instance)
+	else:
+		get_tree().current_scene.add_child(instance)

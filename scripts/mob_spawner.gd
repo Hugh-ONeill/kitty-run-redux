@@ -8,17 +8,20 @@
 # timer fires, the scene is already loaded in memory and instantiation is
 # nearly free.
 #
-# Signal wiring happens here rather than in the mob scene because the game
-# controller (game.gd) needs to receive kill/hit events. The spawner acts
-# as a bridge: it looks up the current scene, checks for the expected
-# methods, and connects the mob's signals to them. This avoids hard
-# references between mobs and the game controller.
+# Signal wiring: each mob's kill/hit signals are relayed through the
+# spawner's own signals. game.gd connects to these in _ready(), keeping
+# the spawner unaware of the game controller.
 extends Node2D
+
+signal mob_killed(pos: Vector2)
+signal mob_hit
 
 @export var kitty: CharacterBody2D
 
 const MOB_SCENE_PATH := "res://scenes/mob.tscn"
 
+# set by game.gd so mobs can pass it to their shoot_components
+var bullet_container: Node
 var vp_height: int
 var vp_width: int
 @onready var spawn_timer: Timer = $MobSpawnTimer
@@ -46,18 +49,15 @@ func _on_mob_spawn_timer_timeout() -> void:
 	# give the mob a reference to the player for targeting
 	mob.target = kitty
 	mob.level = get_parent()
+	mob.bullet_container = bullet_container
 	# spawn at a random edge (left or right) at a random height in the upper third.
 	# spawning at edges means mobs fly in from offscreen naturally.
 	var mob_start_x: int = [-10, vp_width + 10].pick_random()
 	var mob_start_y: int = randi_range(vp_height / 8, vp_height / 3)
 	mob.position = Vector2i(mob_start_x, mob_start_y)
-	# connect mob signals to the game controller for scoring.
-	# using has_method() makes this safe even if the game controller changes.
-	var game: Node = get_tree().current_scene
-	if game.has_method("add_kill_score"):
-		mob.mob_killed.connect(game.add_kill_score)
-	if game.has_method("extend_combo"):
-		mob.mob_hit.connect(game.extend_combo)
+	# relay mob signals through the spawner so game.gd can listen
+	mob.mob_killed.connect(mob_killed.emit)
+	mob.mob_hit.connect(mob_hit.emit)
 	add_child(mob)
 	# immediately request the next load so it's ready for the next spawn
 	ResourceLoader.load_threaded_request(MOB_SCENE_PATH)

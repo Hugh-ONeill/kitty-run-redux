@@ -187,9 +187,9 @@ CODE QUALITY
   [x] Remove hardcoded "World/Level" paths -- mob.gd, bullet.gd use
       get_node_or_null("World/Level") which breaks silently if hierarchy
       changes. Use signals or injected references (A)
-  [ ] Break circular coupling -- game.gd <-> mob_spawner.gd reference each
+  [x] Break circular coupling -- game.gd <-> mob_spawner.gd reference each
       other via has_method() duck-typing (A)
-  [ ] Bullet container node -- bullets added to scene root via
+  [x] Bullet container node -- bullets added to scene root via
       current_scene.add_child(), no way to bulk-manage them (A)
 
 ---- State Machine ----

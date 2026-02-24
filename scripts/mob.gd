@@ -60,6 +60,7 @@ const OFFSCREEN_MARGIN := 200
 @export var target: CharacterBody2D
 # level node for parenting runtime objects (set by mob_spawner before add_child)
 var level: Node
+var bullet_container: Node
 @export var sprite: AnimatedSprite2D
 
 # ============================================================
@@ -83,6 +84,7 @@ func _ready() -> void:
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = FLASH_SHADER
 	shoot_component.level = level
+	shoot_component.bullet_container = bullet_container
 
 
 # ============================================================
