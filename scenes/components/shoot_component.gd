@@ -30,6 +30,8 @@ const BULLET_SCENE: PackedScene = preload("res://scenes/bullet.tscn")
 var fire_rate_override: float = 0.0
 # when true, spawned bullets are giant (used by giant bullet powerup)
 var giant_mode: bool = false
+# level node for parenting particle effects (set by kitty.gd or mob.gd)
+var level: Node
 
 
 func _ready() -> void:
@@ -63,6 +65,7 @@ func shoot(initial: Vector2, target: Vector2) -> void:
 	instance.is_friendly = is_friendly
 	if is_friendly and giant_mode:
 		instance.is_giant = true
+	instance.level = level
 	instance.aim(initial, target)
 	# add to the scene root so bullets persist even if the shooter is freed
 	get_tree().current_scene.add_child(instance)

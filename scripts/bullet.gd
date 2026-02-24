@@ -23,6 +23,8 @@ const IMPACT := preload("res://scenes/bullet_impact.tscn")
 var direction: Vector2
 var is_friendly: bool = false
 var is_giant: bool = false
+# level node for parenting particle effects (set by shoot_component)
+var level: Node
 
 
 # called by ShootComponent after instantiation to set direction and rotation.
@@ -47,7 +49,7 @@ func _process(delta: float) -> void:
 
 func _spawn_impact() -> void:
 	# spawn particle effect at impact point using the centralized FX helper
-	FX.spawn_particles(IMPACT, global_position, get_tree())
+	FX.spawn_particles(IMPACT, global_position, level)
 
 
 # ============================================================

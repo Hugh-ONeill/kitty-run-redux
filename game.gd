@@ -20,6 +20,7 @@ const SCORE_POPUP := preload("res://scenes/score_popup.tscn")
 # ============================================================
 # NODE REFERENCES
 # ============================================================
+@onready var level: Node2D = $World/Level
 @onready var kitty: Kitty = $World/Level/Kitty
 @onready var hud: CanvasLayer = $World/HUD
 @onready var mob_spawner: Node2D = $World/Level/MobSpawner
@@ -177,7 +178,7 @@ func add_kill_score(pos: Vector2) -> void:
 	var popup := SCORE_POPUP.instantiate()
 	popup.position = pos
 	popup.set_value(combo_count)
-	$World/Level.add_child(popup)
+	level.add_child(popup)
 	# subtle feedback on bullet kills (less intense than stomp)
 	_screen_shake(3.0, 0.08)
 	_hitstop(0.3, 0.03)

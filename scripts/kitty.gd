@@ -109,6 +109,7 @@ func _ready() -> void:
 	# floor_snap_length keeps the character glued to slopes when walking down
 	floor_snap_length = 4.0
 	state_machine.init(self)
+	shoot_component.level = get_parent()
 
 
 func _physics_process(delta: float) -> void:
@@ -350,7 +351,7 @@ func collect_powerup(type: Pickup.Type) -> void:
 
 func _spawn_dust_puff() -> void:
 	# offset slightly below the character's feet
-	FX.spawn_particles(DUST_PUFF, global_position + Vector2(0, 8), get_tree())
+	FX.spawn_particles(DUST_PUFF, global_position + Vector2(0, 8), get_parent())
 
 
 # connected via the editor to the WorldBoundary's fall_down signal

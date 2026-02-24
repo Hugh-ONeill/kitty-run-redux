@@ -58,6 +58,8 @@ const OFFSCREEN_MARGIN := 200
 @export var shoot_component: ShootComponent
 # reference to the player (set by mob_spawner on instantiation)
 @export var target: CharacterBody2D
+# level node for parenting runtime objects (set by mob_spawner before add_child)
+var level: Node
 @export var sprite: AnimatedSprite2D
 
 # ============================================================
@@ -80,6 +82,7 @@ func _ready() -> void:
 	# flashing one would flash them all.
 	sprite.material = ShaderMaterial.new()
 	sprite.material.shader = FLASH_SHADER
+	shoot_component.level = level
 
 
 # ============================================================
@@ -169,7 +172,7 @@ func _die() -> void:
 	mob_killed.emit(global_position)
 	_try_spawn_pickup()
 	# spawn death particles at the mob's position
-	FX.spawn_particles(DEATH_PARTICLES, global_position, get_tree())
+	FX.spawn_particles(DEATH_PARTICLES, global_position, level)
 	# fade out the mob sprite, then remove from tree
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, DEATH_FADE_DURATION)
@@ -204,11 +207,10 @@ func _try_spawn_pickup() -> void:
 	var pickup := PICKUP_SCENE.instantiate()
 	pickup.type = pool.pick_random()
 	pickup.global_position = global_position
-	var level := get_tree().current_scene.get_node_or_null("World/Level")
 	if level:
 		level.add_child(pickup)
 	else:
-		push_warning("Mob: pickup spawn failed -- World/Level node not found")
+		push_warning("Mob: pickup spawn failed -- level node not set")
 		pickup.queue_free()
 
 

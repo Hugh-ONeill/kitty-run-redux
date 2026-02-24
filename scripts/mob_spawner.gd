@@ -45,6 +45,7 @@ func _on_mob_spawn_timer_timeout() -> void:
 	var mob: Mob = mob_scene.instantiate()
 	# give the mob a reference to the player for targeting
 	mob.target = kitty
+	mob.level = get_parent()
 	# spawn at a random edge (left or right) at a random height in the upper third.
 	# spawning at edges means mobs fly in from offscreen naturally.
 	var mob_start_x: int = [-10, vp_width + 10].pick_random()

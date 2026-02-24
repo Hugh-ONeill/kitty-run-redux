@@ -111,6 +111,7 @@ POLISH
       warning (A)
   [ ] Pickup collection animation -- magnet pull-in instead of instant
       collection (A)
+  [ ] Pickup hover -- float just above ground surface, gentle bob (T)
   [ ] High-combo screen intensity -- vignette, color shift, particle
       density as combo climbs (A)
 
@@ -183,7 +184,7 @@ CODE QUALITY
       Extract PowerupManager, DamageHandler, InputHandler (A)
   [ ] Centralized spawn helper -- duplicated particle spawn pattern in
       mob.gd, bullet.gd, kitty.gd (instantiate/position/add/timer/free) (A)
-  [ ] Remove hardcoded "World/Level" paths -- mob.gd, bullet.gd use
+  [x] Remove hardcoded "World/Level" paths -- mob.gd, bullet.gd use
       get_node_or_null("World/Level") which breaks silently if hierarchy
       changes. Use signals or injected references (A)
   [ ] Break circular coupling -- game.gd <-> mob_spawner.gd reference each
@@ -195,14 +196,9 @@ CODE QUALITY
   [ ] Decouple state references from base class -- base State hardcodes
       all 6 sibling states. Adding a state means editing the base. States
       should look up siblings via state_machine (A)
-  [ ] Add re-entry guard to change_state() -- doesn't check if already
-      in target state (A)
   [ ] Add transition validation -- nothing prevents dead -> jumping (A)
-  [ ] Remove unused init() stubs -- empty pass methods in every state (A)
 
----- Resource Management ----
-  [ ] Replace per-frame pickup raycast with Area2D collision -- every
-      pickup raycasts each frame until grounded (A)
+
 
 
 ============================================================
@@ -251,3 +247,5 @@ DONE
   [x] Add push_warning() on pickup spawn failure (mob.gd)
   [x] Log FileAccess errors in high_score.gd _save() (already has push_warning)
   [x] Check target validity before shoot_component.handle_shoot() (early return)
+  [x] Add re-entry guard to change_state() (already has same-state check)
+  [x] Remove unused init() stubs (virtual interface contract, not dead code)
