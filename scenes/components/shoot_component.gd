@@ -63,7 +63,8 @@ func shoot(initial: Vector2, target: Vector2) -> void:
 	bullet_timer.wait_time = fire_rate_override if fire_rate_override > 0.0 else bullet_time
 	bullet_timer.start()
 	# muzzle flash at bullet origin (both player and enemy)
-	FX.spawn_particles(MUZZLE_FLASH, initial, level)
+	var fire_angle := (target - initial).angle()
+	FX.spawn_particles(MUZZLE_FLASH, initial, level, fire_angle)
 	# instantiate and configure the bullet
 	var instance: Bullet = BULLET_SCENE.instantiate()
 	instance.position = initial

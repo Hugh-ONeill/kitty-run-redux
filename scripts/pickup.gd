@@ -40,6 +40,7 @@ const TEXTURES := {
 	Type.EXTRA_JUMP: TEX_POWERUP,
 }
 
+const POWERUP_BURST: PackedScene = preload("res://scenes/powerup_burst.tscn")
 const GRAVITY := 400.0
 # total time before the pickup disappears
 const DESPAWN_TIME := 6.0
@@ -82,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	if _attract_target:
 		global_position = global_position.lerp(_attract_target.global_position, 0.3)
 		if global_position.distance_to(_attract_target.global_position) < 4.0:
+			FX.spawn_particles_colored(POWERUP_BURST, global_position, _attract_target.get_parent(), COLORS[type])
 			_attract_target.collect_powerup(type)
 			queue_free()
 		return

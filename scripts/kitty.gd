@@ -44,6 +44,7 @@ signal shot_fired(direction: Vector2)
 # ============================================================
 const MAX_HEALTH: int = 3
 const DUST_PUFF := preload("res://scenes/dust_puff.tscn")
+const SHIELD_BREAK := preload("res://scenes/shield_break.tscn")
 # how high the player bounces after stomping an enemy
 const STOMP_BOUNCE_VELOCITY := -350.0
 # distance from player to target point for aim direction
@@ -245,6 +246,7 @@ func take_damage(amount: int, source_pos: Vector2 = Vector2.ZERO) -> void:
 	# shield absorbs one hit with visual feedback instead of health loss
 	if has_shield:
 		has_shield = false
+		FX.spawn_particles(SHIELD_BREAK, global_position, get_parent())
 		powerup_changed.emit()
 		# flash blue to show the shield absorbed the hit
 		animated_sprite.modulate = Color("#89b4fa")

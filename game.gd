@@ -16,6 +16,7 @@ extends Node2D
 
 const MAIN_MENU_FILE := "res://scenes/main_menu.tscn"
 const SCORE_POPUP := preload("res://scenes/score_popup.tscn")
+const COMBO_BURST := preload("res://scenes/combo_burst.tscn")
 
 # ============================================================
 # NODE REFERENCES
@@ -182,6 +183,9 @@ func _process(delta: float) -> void:
 func add_kill_score(pos: Vector2) -> void:
 	combo_count = mini(combo_count + 1, MAX_COMBO)
 	combo_timer = COMBO_WINDOW
+	# celebratory burst at combo milestones
+	if combo_count in [5, 10]:
+		FX.spawn_particles(COMBO_BURST, pos, level)
 	# score scales with combo: first kill = +1, second = +2, etc.
 	score += combo_count
 	hud.update_score(score)

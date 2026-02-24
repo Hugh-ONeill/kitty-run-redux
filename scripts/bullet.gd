@@ -48,8 +48,8 @@ func _process(delta: float) -> void:
 
 
 func _spawn_impact() -> void:
-	# spawn particle effect at impact point using the centralized FX helper
-	FX.spawn_particles(IMPACT, global_position, level)
+	# spawn particle effect at impact point, burst away from travel direction
+	FX.spawn_particles(IMPACT, global_position, level, rotation + PI)
 
 
 # ============================================================

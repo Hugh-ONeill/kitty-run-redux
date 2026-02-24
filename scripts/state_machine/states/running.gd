@@ -10,6 +10,10 @@
 class_name RunningState
 extends State
 
+const FOOTSTEP_DUST: PackedScene = preload("res://scenes/footstep_dust.tscn")
+const FOOTSTEP_INTERVAL := 0.15
+const FOOTSTEP_SPRINT_INTERVAL := 0.1
+
 var jumping_state: State
 var falling_state: State
 var standing_state: State
@@ -23,6 +27,7 @@ var standing_state: State
 
 var current_acceleration: float = 0
 var target_speed: float = 0
+var footstep_timer: float = 0.0
 
 
 func init() -> void:
@@ -34,6 +39,7 @@ func init() -> void:
 func enter() -> void:
 	current_acceleration = acceleration
 	target_speed = speed
+	footstep_timer = 0.0
 	kitty.animated_sprite.play("running")
 
 
@@ -72,4 +78,10 @@ func process_physics(delta: float) -> State:
 		target_speed = speed
 		kitty.animated_sprite.speed_scale = 1.0
 	kitty.update_velocity(state_machine.direction.x * target_speed, current_acceleration)
+	# footstep dust puffs while grounded
+	footstep_timer += delta
+	var interval := FOOTSTEP_SPRINT_INTERVAL if Input.is_action_pressed("sprint") else FOOTSTEP_INTERVAL
+	if footstep_timer >= interval:
+		footstep_timer = 0.0
+		FX.spawn_particles(FOOTSTEP_DUST, kitty.global_position + Vector2(0, 8), kitty.get_parent())
 	return null

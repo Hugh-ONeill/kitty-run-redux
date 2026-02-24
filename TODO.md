@@ -114,14 +114,15 @@ POLISH
       density as combo climbs (A)
 
 ---- Particles ----
-  [ ] Custom particle textures -- current ones likely use default white
-      squares, need colored/shaped textures (A)
-  [ ] Improve bullet impact -- 4 particles at 0.15s is nearly invisible,
-      needs more count and lifetime (A)
-  [ ] Add color variation to particles (A)
-  [ ] Missing particle effects -- powerup burst, combo milestone explosion,
-      enemy spawn flash, shield break shatter, bullet trails,
-      running footstep dust (A)
+  [x] Custom particle textures -- color ramps, scale curves, hue variation
+      on all particle effects (A)
+  [x] Improve bullet impact -- 12 particles, 0.35s, directional half-dome
+      with gravity arc (A)
+  [x] Add color variation to particles (A)
+  [x] Missing particle effects -- powerup burst, combo milestone explosion,
+      enemy spawn flash, shield break shatter, running footstep dust (A)
+  [ ] Bullet trails -- needs Line2D or shader approach, CPUParticles2D
+      doesn't read well at this speed (A)
 
 ---- Animation ----
   [ ] Multi-frame falling animation -- currently single frame (A)

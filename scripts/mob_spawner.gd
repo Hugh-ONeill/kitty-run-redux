@@ -19,6 +19,7 @@ signal mob_hit
 @export var kitty: CharacterBody2D
 
 const MOB_SCENE_PATH := "res://scenes/mob.tscn"
+const SPAWN_FLASH: PackedScene = preload("res://scenes/spawn_flash.tscn")
 
 # set by game.gd so mobs can pass it to their shoot_components
 var bullet_container: Node
@@ -59,5 +60,6 @@ func _on_mob_spawn_timer_timeout() -> void:
 	mob.mob_killed.connect(mob_killed.emit)
 	mob.mob_hit.connect(mob_hit.emit)
 	add_child(mob)
+	FX.spawn_particles(SPAWN_FLASH, mob.global_position, get_parent())
 	# immediately request the next load so it's ready for the next spawn
 	ResourceLoader.load_threaded_request(MOB_SCENE_PATH)
