@@ -18,6 +18,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# conflicts with other screens that also listen for pause)
 	if event.is_action_pressed("pause") and visible:
 		resume()
+		# consume the press. resume() unpauses the tree, so without this
+		# game.gd would see the same event this frame and pause again.
+		get_viewport().set_input_as_handled()
 
 
 func pause() -> void:
