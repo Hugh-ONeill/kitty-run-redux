@@ -78,4 +78,10 @@ func process_physics(delta: float) -> State:
 	# (makes jumps feel punchy rather than floaty).
 	if kitty.velocity.y >= 0:
 		return falling_state
+	# button not held and no release event coming: this was a buffered jump
+	# whose press and release both happened before landing (or the release
+	# was missed while paused). cut it short like any early release.
+	if not Input.is_action_pressed("up"):
+		kitty.velocity.y *= 0.3
+		return falling_state
 	return null
