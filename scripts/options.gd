@@ -15,6 +15,11 @@
 # prevents the captured key from also firing game actions.
 extends Control
 
+# emitted when the player presses Back. the screen that opened the options
+# connects to this in code: a scene connection that reaches into an
+# instanced scene's children is dropped from the exported build.
+signal closed
+
 @onready var size_option: OptionButton = $MarginContainer/VBoxContainer/TabContainer/Video/SizeOption
 @onready var crt_checkbox: CheckBox = $MarginContainer/VBoxContainer/TabContainer/Video/CRTCheckBox
 @onready var fullscreen_checkbox: CheckBox = $MarginContainer/VBoxContainer/TabContainer/Video/FullscreenCheckBox
@@ -54,7 +59,8 @@ func _ready() -> void:
 	size_option.selected = Settings.window_scale - 1
 	crt_checkbox.button_pressed = Settings.crt_enabled
 	fullscreen_checkbox.button_pressed = Settings.fullscreen
-	size_option.disabled = Settings.fullscreen
+	# the browser owns the canvas size, so the size option does nothing there
+	size_option.disabled = Settings.fullscreen or OS.has_feature("web")
 	sfx_slider.value = Settings.sfx_volume
 	music_slider.value = Settings.music_volume
 	mute_checkbox.button_pressed = Settings.muted
@@ -139,7 +145,11 @@ func _on_crt_toggled(enabled: bool) -> void:
 func _on_fullscreen_toggled(enabled: bool) -> void:
 	Settings.fullscreen = enabled
 	# disable window scale when fullscreen (it doesn't apply)
-	size_option.disabled = enabled
+	size_option.disabled = enabled or OS.has_feature("web")
+
+
+func _on_back_pressed() -> void:
+	closed.emit()
 
 
 func _on_reset_score_pressed() -> void:

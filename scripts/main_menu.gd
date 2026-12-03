@@ -22,6 +22,7 @@ func _ready() -> void:
 	MusicManager.play_menu()
 	crt_layer.visible = Settings.crt_enabled
 	Settings.crt_changed.connect(_on_crt_changed)
+	$OptionsLayer/Options.closed.connect(_on_options_back_pressed)
 	# show high score if one exists
 	var best := HighScore.get_high_score()
 	if best > 0:

@@ -276,3 +276,4 @@ text = "Back"
 [connection signal="toggled" from="MarginContainer/VBoxContainer/TabContainer/Video/CRTCheckBox" to="." method="_on_crt_toggled"]
 [connection signal="toggled" from="MarginContainer/VBoxContainer/TabContainer/Video/FullscreenCheckBox" to="." method="_on_fullscreen_toggled"]
 [connection signal="pressed" from="MarginContainer/VBoxContainer/TabContainer/Data/ResetScoreButton" to="." method="_on_reset_score_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer/BackButton" to="." method="_on_back_pressed"]
