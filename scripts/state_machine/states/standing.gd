@@ -13,7 +13,7 @@ extends State
 
 
 # how fast horizontal velocity decays toward zero (pixels/frame via lerp weight)
-@export var deceleration: float = 8
+@export var deceleration: float = 16
 
 var jumping_state: State
 var running_state: State

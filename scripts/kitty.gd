@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		# clamp downward velocity to zero on floor (prevents accumulation)
 		velocity.y = 0
 	# delegate movement to the current state (standing, running, etc.)
-	state_machine._physics_process(delta)
+	state_machine.process_physics(delta)
 	# move_and_slide applies velocity and handles collisions
 	move_and_slide()
 	# -------------------- Landing Effects --------------------
@@ -186,7 +186,7 @@ func _get_keyboard_aim() -> Vector2:
 # or falling without duplicating code in each state.
 
 func _process(delta: float) -> void:
-	state_machine._process(delta)
+	state_machine.process_frame(delta)
 	# tick down rapid fire powerup timer
 	if rapid_fire_time > 0.0:
 		rapid_fire_time -= delta
@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	state_machine._unhandled_input(event)
+	state_machine.handle_input(event)
 
 
 # ============================================================

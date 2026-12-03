@@ -11,8 +11,8 @@ class_name RunningState
 extends State
 
 const FOOTSTEP_DUST: PackedScene = preload("res://scenes/footstep_dust.tscn")
-const FOOTSTEP_INTERVAL := 0.15
-const FOOTSTEP_SPRINT_INTERVAL := 0.1
+const FOOTSTEP_INTERVAL := 0.075
+const FOOTSTEP_SPRINT_INTERVAL := 0.05
 
 var jumping_state: State
 var falling_state: State
@@ -21,9 +21,9 @@ var standing_state: State
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var speed: float = 100
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var sprint_speed: float = 150
 # normal acceleration when moving in the current direction
-@export var acceleration: float = 4
+@export var acceleration: float = 8
 # higher acceleration when reversing direction (skidding)
-@export var skid_acceleration: float = 8
+@export var skid_acceleration: float = 16
 
 var current_acceleration: float = 0
 var target_speed: float = 0

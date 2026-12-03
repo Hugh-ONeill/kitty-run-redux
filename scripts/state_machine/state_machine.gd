@@ -1,9 +1,14 @@
 # State machine controller -- orchestrates state transitions for the player
 #
 # This node sits in the Kitty scene tree as a parent of all State nodes.
-# It delegates _process, _physics_process, and _unhandled_input to whatever
-# state is currently active. When a state returns a new state from any of
-# its handlers, the machine performs the transition (exit old, enter new).
+# Kitty drives it: kitty.gd calls process_frame(), process_physics() and
+# handle_input() from its own callbacks, and the machine passes each on to
+# whatever state is currently active. These are deliberately NOT named
+# _process / _physics_process / _unhandled_input: the engine calls those
+# on every node by itself, so with those names each state ran twice per
+# frame (once from the engine, once from kitty). When a state returns a
+# new state from any of its handlers, the machine performs the transition
+# (exit old, enter new).
 #
 # The machine also owns shared data that multiple states need:
 #   - direction: current input vector (updated every input event)
@@ -19,7 +24,7 @@ class_name StateMachine
 extends Node
 
 # how long a jump press stays "buffered" (consumed on next landing)
-const JUMP_BUFFER_WINDOW := 0.15
+const JUMP_BUFFER_WINDOW := 0.075
 
 var current_state: State
 var previous_state: State
@@ -41,12 +46,12 @@ func _ready() -> void:
 
 # -------------------- Frame Delegation --------------------
 
-func _process(delta: float) -> void:
+func process_frame(delta: float) -> void:
 	var new_state: State = current_state.process(delta)
 	change_state(new_state)
 
 
-func _physics_process(delta: float) -> void:
+func process_physics(delta: float) -> void:
 	# tick down the jump buffer each physics frame
 	if jump_buffer_time > 0.0:
 		jump_buffer_time -= delta
@@ -54,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	change_state(new_state)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func handle_input(event: InputEvent) -> void:
 	# record jump presses into the buffer (even if the current state ignores them)
 	if event.is_action_pressed("up"):
 		jump_buffer_time = JUMP_BUFFER_WINDOW

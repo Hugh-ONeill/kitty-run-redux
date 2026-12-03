@@ -27,7 +27,7 @@ var standing_state: State
 # multiplier applied to gravity while falling (>1.0 = faster descent)
 @export var fall_gravity_multiplier: float = 1.165
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var base_move_speed: float = 100
-@export var acceleration: float = 8
+@export var acceleration: float = 16
 # grace period for jumping after walking off an edge
 @export var coyote_time: float = 0.15
 # timer node wired up in the editor (one-shot)

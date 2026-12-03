@@ -24,7 +24,7 @@ const KNOCKBACK_X: float = 80.0
 # negative = upward in Godot's coordinate system
 const KNOCKBACK_Y: float = -150.0
 # how long the player is stunned (no input accepted)
-const DURATION: float = 0.4
+const DURATION: float = 0.2
 
 var timer: float = 0.0
 
