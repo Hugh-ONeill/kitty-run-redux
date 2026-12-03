@@ -44,6 +44,10 @@ const HIT_FLASH_DURATION := 0.12
 const DEATH_FADE_DURATION := 0.3
 # how far offscreen a mob can drift before being cleaned up
 const OFFSCREEN_MARGIN := 200
+# SHOOT holds still this long before firing (the "shoot" animation is the
+# tell) and this long after, so the shot can be seen coming and dodged
+const SHOOT_WINDUP := 0.4
+const SHOOT_RECOVER := 0.2
 
 # ============================================================
 # NODE REFERENCES
@@ -75,6 +79,9 @@ var is_dead: bool = false
 # true while the hit-flash plays -- stops _process() from overriding
 # the "hurt" animation with the state-based one
 var is_hurt_flashing: bool = false
+# time spent in the SHOOT state, and whether its one shot has been fired
+var _shoot_time: float = 0.0
+var _has_shot: bool = false
 
 
 func _ready() -> void:
@@ -105,19 +112,37 @@ func _physics_process(delta: float) -> void:
 				flap_path = flap_path_right
 			# when path completes (ratio reaches 1), pick a new behavior
 			if follow_path(delta, flap_path) == 1:
-				state = [States.SWOOP, States.SPIRAL].pick_random()
+				_enter_state([States.SWOOP, States.SPIRAL].pick_random())
 		States.SWOOP:
 			if follow_path(delta, swoop_path) > 0.99:
-				state = [States.SPIRAL, States.SHOOT].pick_random()
+				_enter_state([States.SPIRAL, States.SHOOT].pick_random())
 		States.SPIRAL:
 			if follow_path(delta, spiral_path) > 0.99:
-				state = [States.SWOOP, States.SHOOT].pick_random()
+				_enter_state([States.SWOOP, States.SHOOT].pick_random())
 		States.SHOOT:
-			# shoot until the bullet timer allows the next shot,
-			# then return to a movement state
-			if shoot_component.bullet_timer.is_stopped():
-				state = [States.SWOOP, States.SPIRAL].pick_random()
-			shoot_component.handle_shoot(global_position, target.global_position, true)
+			# hover through the windup, fire one shot at the player,
+			# hold briefly, then return to a movement state
+			_shoot_time += delta
+			if not _has_shot and _shoot_time >= SHOOT_WINDUP:
+				_has_shot = shoot_component.handle_shoot(global_position, target.global_position, true)
+			if _has_shot and _shoot_time >= SHOOT_WINDUP + SHOOT_RECOVER:
+				_enter_state([States.SWOOP, States.SPIRAL].pick_random())
+
+
+# switch AI state and start it from the beginning. the swoop and spiral
+# paths loop, so without rewinding, a path that just finished would still
+# read as finished (ratio > 0.99) the next time its state came up and the
+# state would end again on its first frame.
+func _enter_state(new_state: States) -> void:
+	state = new_state
+	match new_state:
+		States.SWOOP:
+			swoop_path.progress = 0.0
+		States.SPIRAL:
+			spiral_path.progress = 0.0
+		States.SHOOT:
+			_shoot_time = 0.0
+			_has_shot = false
 
 
 func _process(delta: float) -> void:
