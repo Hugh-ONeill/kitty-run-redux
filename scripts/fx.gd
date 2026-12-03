@@ -9,6 +9,10 @@
 # CPUParticles2D doesn't auto-free when emission completes.
 class_name FX
 
+# the grass on top of the ground. grounds.gd draws with it and the
+# footstep and jump/landing dust is tinted with it, so they always match.
+const GRASS_COLOR := Color(0.651, 0.890, 0.631, 1)
+
 
 static func spawn_particles(scene: PackedScene, pos: Vector2, parent: Node, rot: float = 0.0) -> void:
 	if not parent:

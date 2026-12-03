@@ -83,5 +83,5 @@ func process_physics(delta: float) -> State:
 	var interval := FOOTSTEP_SPRINT_INTERVAL if Input.is_action_pressed("sprint") else FOOTSTEP_INTERVAL
 	if footstep_timer >= interval:
 		footstep_timer = 0.0
-		FX.spawn_particles(FOOTSTEP_DUST, kitty.global_position + Vector2(0, 8), kitty.get_parent())
+		FX.spawn_particles_colored(FOOTSTEP_DUST, kitty.global_position + kitty.FEET_OFFSET, kitty.get_parent(), FX.GRASS_COLOR)
 	return null

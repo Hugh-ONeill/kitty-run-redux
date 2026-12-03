@@ -43,7 +43,7 @@ func enter() -> void:
 	kitty.velocity.y = -jump_velocity
 	if is_double_jump:
 		# visual feedback: puff of dust in the air sells the "second push"
-		kitty._spawn_dust_puff()
+		kitty._spawn_dust_puff(Color.WHITE)
 	else:
 		# first jump from ground grants one double jump
 		kitty.can_double_jump = true

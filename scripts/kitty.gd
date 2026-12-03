@@ -44,6 +44,9 @@ signal shot_fired(direction: Vector2)
 # ============================================================
 const MAX_HEALTH: int = 3
 const DUST_PUFF := preload("res://scenes/dust_puff.tscn")
+# where the feet meet the ground: the bottom of the collision capsule
+# (centered 4 px down, 24 px tall). dust spawns here.
+const FEET_OFFSET := Vector2(0, 16)
 const SHIELD_BREAK := preload("res://scenes/shield_break.tscn")
 # how high the player bounces after stomping an enemy
 const STOMP_BOUNCE_VELOCITY := -350.0
@@ -351,9 +354,9 @@ func collect_powerup(type: Pickup.Type) -> void:
 	powerup_changed.emit()
 
 
-func _spawn_dust_puff() -> void:
-	# offset slightly below the character's feet
-	FX.spawn_particles(DUST_PUFF, global_position + Vector2(0, 8), get_parent())
+# grass-colored when kicked up off the ground; the air jump passes white
+func _spawn_dust_puff(color: Color = FX.GRASS_COLOR) -> void:
+	FX.spawn_particles_colored(DUST_PUFF, global_position + FEET_OFFSET, get_parent(), color)
 
 
 # connected via the editor to the WorldBoundary's fall_down signal

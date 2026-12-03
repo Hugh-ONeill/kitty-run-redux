@@ -39,7 +39,8 @@ var vp_width: int
 var grass_lines: Array[Line2D] = []
 
 var ground_color := Color(0.271, 0.278, 0.353, 1)
-var grass_color := Color(0.651, 0.890, 0.631, 1)
+# shared with the dust kicked up off the grass (see FX.GRASS_COLOR)
+var grass_color := FX.GRASS_COLOR
 
 
 func _ready() -> void:
