@@ -34,8 +34,10 @@ func enter() -> void:
 	# clear jump buffer so we don't double-trigger on landing
 	state_machine.jump_buffer_time = 0.0
 	kitty.animated_sprite.play("jumping")
-	# detect double jump: if we're not on the floor, this is an air jump
-	var is_double_jump := not kitty.is_on_floor()
+	# detect double jump: if we're not on the floor, this is an air jump.
+	# a coyote-time jump is the exception: airborne, but a ground jump.
+	var is_double_jump := not kitty.is_on_floor() and not state_machine.coyote_jump
+	state_machine.coyote_jump = false
 	# pitch the jump sound up for double jumps (audio feedback for game state)
 	kitty.audio_stream_player.pitch_scale = 1.4 if is_double_jump else 1.0
 	kitty.audio_stream_player.play()

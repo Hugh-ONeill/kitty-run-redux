@@ -34,6 +34,9 @@ var states: Dictionary = {}
 var direction: Vector2
 # counts down from JUMP_BUFFER_WINDOW; positive = jump press is buffered
 var jump_buffer_time: float = 0.0
+# set by the falling state when a jump is allowed by coyote time, so the
+# jumping state treats it as a ground jump rather than an air jump
+var coyote_jump: bool = false
 
 var kitty: Kitty
 

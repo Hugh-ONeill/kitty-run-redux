@@ -65,6 +65,9 @@ func handle_input(event: InputEvent) -> State:
 	if event.is_action_pressed("up"):
 		# coyote time: timer still running = treat this as a grounded jump
 		if not coyote_timer.is_stopped():
+			# one coyote jump per fall, and it counts as a ground jump
+			coyote_timer.stop()
+			state_machine.coyote_jump = true
 			return jumping_state
 		# standard double jump (one per grounded jump)
 		if kitty.can_double_jump:

@@ -132,6 +132,9 @@ func _physics_process(delta: float) -> void:
 	# detect the exact frame of landing (was airborne, now grounded)
 	if not was_on_floor and is_on_floor():
 		velocity.x = 0
+		# touching the ground restores the air jump, even if the next
+		# airborne moment is a walk off a ledge instead of a jump
+		can_double_jump = true
 		# squash-and-stretch: widen + shorten on impact, then tween back.
 		# this is a classic animation principle that adds weight and impact.
 		animated_sprite.scale = Vector2(1.2, 0.85)
