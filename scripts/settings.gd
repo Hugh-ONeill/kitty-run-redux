@@ -157,7 +157,9 @@ func reset_bindings() -> void:
 # ============================================================
 
 func _apply_window_scale() -> void:
-	if fullscreen:
+	# in a browser the page sizes the canvas. forcing a window size there
+	# leaves the picture and the mouse position out of step.
+	if fullscreen or OS.has_feature("web"):
 		return
 	# read the base viewport size from project settings
 	var base_w := ProjectSettings.get_setting("display/window/size/viewport_width") as int
