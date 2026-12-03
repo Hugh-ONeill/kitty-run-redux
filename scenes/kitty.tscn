@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3 uid="uid://bpwj4hs5n35kq"]
+[gd_scene format=3 uid="uid://bpwj4hs5n35kq"]
 
 [ext_resource type="Script" uid="uid://bibx2mp1unaul" path="res://scripts/kitty.gd" id="1_egrb0"]
 [ext_resource type="Texture2D" uid="uid://bjt8s1610fjtd" path="res://assets/player/standing.png" id="1_q4drk"]
@@ -26,10 +26,10 @@
 [ext_resource type="Texture2D" uid="uid://kb1airid1yp8" path="res://assets/player/running_10.png" id="19_0w1cd"]
 [ext_resource type="Texture2D" uid="uid://cdybj7pt8osid" path="res://assets/player/running_11.png" id="20_qywyj"]
 [ext_resource type="Script" uid="uid://dkhrbtceo7h1k" path="res://scripts/state_machine/states/standing.gd" id="23_egrb0"]
-[ext_resource type="Script" path="res://scripts/state_machine/states/hurting.gd" id="24_hurt"]
-[ext_resource type="Script" path="res://scripts/state_machine/states/dead.gd" id="25_dead"]
+[ext_resource type="Script" uid="uid://cyu6lr24r7tdi" path="res://scripts/state_machine/states/hurting.gd" id="24_hurt"]
+[ext_resource type="Script" uid="uid://bfqce0nd18xx3" path="res://scripts/state_machine/states/dead.gd" id="25_dead"]
 [ext_resource type="PackedScene" uid="uid://bta4hehbn6d3q" path="res://scenes/components/shoot_component.tscn" id="26_shoot"]
-[ext_resource type="AudioStreamWAV" uid="uid://bs0ng12xtodda" path="res://assets/general/jump.wav" id="27_jump"]
+[ext_resource type="AudioStream" uid="uid://bs0ng12xtodda" path="res://assets/general/jump.wav" id="27_jump"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_lwgw5"]
 animations = [{
@@ -128,56 +128,56 @@ animations = [{
 radius = 8.0
 height = 24.0
 
-[node name="Kitty" type="CharacterBody2D" node_paths=PackedStringArray("animated_sprite", "audio_stream_player", "state_machine", "shoot_component")]
+[node name="Kitty" type="CharacterBody2D" unique_id=352892938 node_paths=PackedStringArray("animated_sprite", "audio_stream_player", "state_machine", "shoot_component")]
 script = ExtResource("1_egrb0")
 animated_sprite = NodePath("AnimatedSprite2D")
 audio_stream_player = NodePath("AudioStreamPlayer2D")
 state_machine = NodePath("StateMachine")
 shoot_component = NodePath("ShootComponent")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=120541867]
 sprite_frames = SubResource("SpriteFrames_lwgw5")
 animation = &"running"
 autoplay = "running"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1839252954]
 position = Vector2(0, 4)
 shape = SubResource("CapsuleShape2D_yoi6o")
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1391933985]
 stream = ExtResource("27_jump")
 volume_db = -14.0
 bus = &"SFX"
 
-[node name="StateMachine" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." unique_id=1785798145]
 script = ExtResource("2_tqbcw")
 
-[node name="Standing" type="Node" parent="StateMachine"]
+[node name="Standing" type="Node" parent="StateMachine" unique_id=477287527]
 unique_name_in_owner = true
 script = ExtResource("23_egrb0")
 
-[node name="Running" type="Node" parent="StateMachine"]
+[node name="Running" type="Node" parent="StateMachine" unique_id=1965922631]
 unique_name_in_owner = true
 script = ExtResource("4_x15o3")
 
-[node name="Jumping" type="Node" parent="StateMachine"]
+[node name="Jumping" type="Node" parent="StateMachine" unique_id=126297937]
 unique_name_in_owner = true
 script = ExtResource("5_lwgw5")
 
-[node name="Falling" type="Node" parent="StateMachine" node_paths=PackedStringArray("coyote_timer")]
+[node name="Falling" type="Node" parent="StateMachine" unique_id=1652000001 node_paths=PackedStringArray("coyote_timer")]
 unique_name_in_owner = true
 script = ExtResource("6_010mf")
 coyote_timer = NodePath("CoyoteTimer")
 
-[node name="CoyoteTimer" type="Timer" parent="StateMachine/Falling"]
+[node name="CoyoteTimer" type="Timer" parent="StateMachine/Falling" unique_id=804832806]
 
-[node name="Hurting" type="Node" parent="StateMachine"]
+[node name="Hurting" type="Node" parent="StateMachine" unique_id=1787766749]
 unique_name_in_owner = true
 script = ExtResource("24_hurt")
 
-[node name="Dead" type="Node" parent="StateMachine"]
+[node name="Dead" type="Node" parent="StateMachine" unique_id=191831096]
 unique_name_in_owner = true
 script = ExtResource("25_dead")
 
-[node name="ShootComponent" parent="." instance=ExtResource("26_shoot")]
+[node name="ShootComponent" parent="." unique_id=881712393 instance=ExtResource("26_shoot")]
 is_friendly = true
