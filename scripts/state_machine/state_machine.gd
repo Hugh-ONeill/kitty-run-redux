@@ -47,6 +47,7 @@ func _ready() -> void:
 # -------------------- Frame Delegation --------------------
 
 func process_frame(delta: float) -> void:
+	_read_direction()
 	var new_state: State = current_state.process(delta)
 	change_state(new_state)
 
@@ -55,6 +56,7 @@ func process_physics(delta: float) -> void:
 	# tick down the jump buffer each physics frame
 	if jump_buffer_time > 0.0:
 		jump_buffer_time -= delta
+	_read_direction()
 	var new_state: State = current_state.process_physics(delta)
 	change_state(new_state)
 
@@ -63,14 +65,20 @@ func handle_input(event: InputEvent) -> void:
 	# record jump presses into the buffer (even if the current state ignores them)
 	if event.is_action_pressed("up"):
 		jump_buffer_time = JUMP_BUFFER_WINDOW
-	# snapshot the current input direction as a normalized vector.
-	# sign() gives -1, 0, or 1 so diagonal input stays unit-length.
+	_read_direction()
+	var new_state: State = current_state.handle_input(event)
+	change_state(new_state)
+
+
+# snapshot the held movement keys. sign() gives -1, 0, or 1 per axis.
+# this is polled every frame rather than only when an input event arrives:
+# a key released while the game is paused or the window is unfocused sends
+# no event to us, and the kitty would keep running on the stale direction.
+func _read_direction() -> void:
 	direction = Vector2(
 		sign(Input.get_axis("left", "right")),
 		sign(Input.get_axis("up", "down"))
 	)
-	var new_state: State = current_state.handle_input(event)
-	change_state(new_state)
 
 
 # -------------------- State Transitions --------------------
