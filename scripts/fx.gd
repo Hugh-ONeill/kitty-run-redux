@@ -17,7 +17,7 @@ static func spawn_particles(scene: PackedScene, pos: Vector2, parent: Node, rot:
 	var particles := scene.instantiate() as CPUParticles2D
 	particles.global_position = pos
 	if rot != 0.0:
-		particles.rotation = rot
+		particles.direction = Vector2.from_angle(rot)
 	particles.emitting = true
 	parent.add_child(particles)
 	parent.get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
@@ -30,7 +30,7 @@ static func spawn_particles_colored(scene: PackedScene, pos: Vector2, parent: No
 	var particles := scene.instantiate() as CPUParticles2D
 	particles.global_position = pos
 	if rot != 0.0:
-		particles.rotation = rot
+		particles.direction = Vector2.from_angle(rot)
 	particles.color = color
 	particles.emitting = true
 	parent.add_child(particles)
