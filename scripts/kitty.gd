@@ -295,7 +295,10 @@ func start_invincibility(duration: float = 1.0) -> void:
 # (floor-like). this gives a generous stomp detection angle.
 
 func _check_contact_damage() -> void:
-	if is_invincible or health <= 0:
+	# invincibility is NOT checked here: a stomp should still kill during
+	# i-frames (otherwise the kitty just stands on the enemy). the side-hit
+	# branch is safe because take_damage() ignores hits while invincible.
+	if health <= 0:
 		return
 	for i in get_slide_collision_count():
 		var collision := get_slide_collision(i)
