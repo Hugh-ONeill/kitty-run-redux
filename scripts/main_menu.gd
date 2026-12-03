@@ -28,6 +28,9 @@ func _ready() -> void:
 		high_score_label.text = "best: %d" % best
 	else:
 		high_score_label.text = ""
+	# a browser tab can't be closed from inside the game, so quit() would
+	# just freeze the canvas. hide the button on the web build.
+	$VBoxContainer/ExitButton.visible = not OS.has_feature("web")
 
 
 func _exit_tree() -> void:
