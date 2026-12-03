@@ -42,7 +42,7 @@ All keys are rebindable in the options menu.
 
 ## How it's built
 
-- **Godot 4.6 / GDScript.** Scripts are heavily commented and written to be readable as a reference.
+- **Godot 4.7 / GDScript.** Scripts are heavily commented and written to be readable as a reference.
 - **State machine player controller.** Each movement state (standing, running, jumping, falling, hurting, dead) is its own node under `scripts/state_machine/`, with transitions returned from input/physics handlers.
 - **Signal-driven game feel.** The player broadcasts events (`stomped`, `shot_fired`, `health_changed`) and the game controller routes them to screen shake, hitstop, camera punch, and the combo system. The player knows nothing about scoring or UI.
 - **Autoload singletons** for settings, high score, and music, so they survive scene changes.
@@ -52,7 +52,7 @@ Development notes live in [BUGS.md](BUGS.md): root-cause postmortems of the more
 
 ## Running locally
 
-Requires Godot 4.6 or later. Open the project in the editor, or run it directly:
+Requires Godot 4.7 or later. Open the project in the editor, or run it directly:
 
 ```sh
 godot --path . res://game.tscn
