@@ -195,6 +195,11 @@ func take_damage(amount: int) -> void:
 
 func _die() -> void:
 	is_dead = true
+	# stop colliding right away so the fading body doesn't eat bullets or
+	# block the kitty. deferred because _die() is reached from physics
+	# callbacks (a bullet overlap or the kitty's stomp check).
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
 	# emit position for score popup placement
 	mob_killed.emit(global_position)
 	_try_spawn_pickup()
