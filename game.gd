@@ -181,10 +181,12 @@ func _process(delta: float) -> void:
 # taking damage or letting the timer expire resets the combo.
 
 func add_kill_score(pos: Vector2) -> void:
+	var previous_combo := combo_count
 	combo_count = mini(combo_count + 1, MAX_COMBO)
 	combo_timer = COMBO_WINDOW
-	# celebratory burst at combo milestones
-	if combo_count in [5, 10]:
+	# celebratory burst on REACHING a milestone (not on every kill while
+	# the count sits at the cap)
+	if combo_count != previous_combo and combo_count in [5, 10]:
 		FX.spawn_particles(COMBO_BURST, pos, level)
 	# score scales with combo: first kill = +1, second = +2, etc.
 	score += combo_count
