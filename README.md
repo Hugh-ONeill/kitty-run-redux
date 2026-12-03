@@ -48,7 +48,7 @@ All keys are rebindable in the options menu.
 - **Autoload singletons** for settings, high score, and music, so they survive scene changes.
 - **Continuous deployment.** Every push to `main` exports the web build via GitHub Actions and publishes it to itch.io with butler.
 
-Development notes live in [TODO.md](TODO.md) (feature backlog) and [BUGS.md](BUGS.md) (root-cause postmortems of the more interesting bugs, like Godot's viewport-stretch mouse coordinate mismatch).
+Development notes live in [BUGS.md](BUGS.md): root-cause postmortems of the more interesting bugs, like Godot's viewport-stretch mouse coordinate mismatch.
 
 ## Running locally
 
