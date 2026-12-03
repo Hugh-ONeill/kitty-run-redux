@@ -72,9 +72,10 @@ func _ready() -> void:
 	bob.tween_property(sprite, "position:y", -2.0, 0.4).set_trans(Tween.TRANS_SINE)
 	bob.tween_property(sprite, "position:y", 2.0, 0.4).set_trans(Tween.TRANS_SINE)
 	# start blinking before despawn so the player knows it's about to vanish
-	get_tree().create_timer(BLINK_START).timeout.connect(_start_blink)
+	# process_always = false: these count game time, so they stop in the pause menu
+	get_tree().create_timer(BLINK_START, false).timeout.connect(_start_blink)
 	# hard despawn after full duration
-	get_tree().create_timer(DESPAWN_TIME).timeout.connect(queue_free)
+	get_tree().create_timer(DESPAWN_TIME, false).timeout.connect(queue_free)
 
 
 func _physics_process(delta: float) -> void:

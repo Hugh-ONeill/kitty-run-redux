@@ -24,7 +24,7 @@ static func spawn_particles(scene: PackedScene, pos: Vector2, parent: Node, rot:
 		particles.direction = Vector2.from_angle(rot)
 	particles.emitting = true
 	parent.add_child(particles)
-	parent.get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
+	parent.get_tree().create_timer(particles.lifetime + 0.1, false).timeout.connect(particles.queue_free)
 
 
 static func spawn_particles_colored(scene: PackedScene, pos: Vector2, parent: Node, color: Color, rot: float = 0.0) -> void:
@@ -38,4 +38,4 @@ static func spawn_particles_colored(scene: PackedScene, pos: Vector2, parent: No
 	particles.color = color
 	particles.emitting = true
 	parent.add_child(particles)
-	parent.get_tree().create_timer(particles.lifetime + 0.1).timeout.connect(particles.queue_free)
+	parent.get_tree().create_timer(particles.lifetime + 0.1, false).timeout.connect(particles.queue_free)
